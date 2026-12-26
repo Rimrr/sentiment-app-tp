@@ -81,7 +81,15 @@ Les deux messages n'apparaissent jamais ensemble : `dsl.If` et `dsl.Else` s'excl
 
 ## Réponses aux questions 1 à 5
 
-À compléter : l'énoncé `TP8_enonce.md`, qui contient les questions, n'est pas dans le dépôt.
+**Question 4 : pourquoi `pipeline.yaml` échouerait-il tel quel sur un cluster ?**
+
+Pour deux raisons :
+- **Les données.** `/app/data/demo_reviews.csv` est un chemin du dossier `tp8`, monté dans notre conteneur local par `-v`. Sur un cluster, chaque étape est un pod isolé qui ne voit pas ce dossier : `preparer` s'arrêterait sur une `FileNotFoundError`.
+- **Les bibliothèques.** Les composants déclarent l'image `python:3.12-slim`, qui ne contient ni pandas ni scikit-learn. En local, cela ne se voit pas : `SubprocessRunner(use_venv=False)` ignore cette image et utilise les bibliothèques de `tp8-kfp`.
+
+La correction est une image qui contient les deux, `tp8-kfp:cluster` (voir la dernière section).
+
+**Questions 1, 2, 3 et 5** : à compléter avec le texte de l'énoncé.
 
 ## Interface Kubeflow (partie facultative, T6 à T10)
 
@@ -91,3 +99,13 @@ Les deux messages n'apparaissent jamais ensemble : `dsl.If` et `dsl.Else` s'excl
 | T6, T8, T9 : interface, exécutions à 0,80 et à 0,85 | **Non faits** |
 
 Kubeflow n'a pas été installé. La machine a 12 Go de RAM pour 16 Go conseillés : avec Docker et Kubernetes démarrés, le fichier d'échange de Windows a atteint 26,7 Go et il ne restait que 0,3 Go sur le disque.
+
+### Réponses aux questions du T10
+
+**1. Durée au T1 et au T8.** T1 : 123,7 s sur une machine chargée, 13,4 s pour le même travail au T4. T8 : non mesurée. On s'attend à une durée plus longue sur le cluster, car chaque étape y démarre un pod et échange ses fichiers par un stockage d'objets, alors que le calcul reste le même.
+
+**2. Les essais ont-ils tourné en même temps ?** Non observé sur le cluster. `ParallelFor` l'autorise, puisque les essais ne dépendent que de `preparer`. On le verrait avec `kubectl get pods -w` (plusieurs pods `entrainer` à l'état `Running` ensemble) ou avec des heures de début et de fin qui se chevauchent. S'il manque de la mémoire, des pods restent `Pending` et les essais se suivent.
+
+**3. Pourquoi mettre les données dans l'image ?** Les pods ne voient pas le disque du poste : il faut leur apporter le fichier. Avec 290 avis, l'image est la solution la plus simple. Avec 10 Go, non : l'image serait lente à construire et à télécharger, et il faudrait la refaire à chaque changement de données. On mettrait les données dans un stockage d'objets (S3 ou MinIO) ou sur un volume partagé, et `source` recevrait leur adresse, avec une version.
+
+**4. Kubeflow et MLflow.** Kubeflow montre l'exécution : le graphe, l'état et les journaux de chaque étape, la branche prise par la condition, les étapes reprises du cache. MLflow montre les expériences : comparaison des paramètres et des métriques de nombreux essais, puis registre des modèles avec versions et alias (`champion`). L'un dit comment le modèle a été produit, l'autre lequel choisir et lequel est en service.
