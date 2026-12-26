@@ -1,6 +1,9 @@
 # Rapport du TP6 : conteneuriser l'API et la déployer avec Docker Compose
 
-Binôme : KHALD Hiba, ROUROU Rim
+Réalisé par : ROUROU Rim (travail individuel)
+
+Réalisé avec l'aide d'un assistant IA (Claude Code).
+
 Dépôt et étiquette : `tp6`
 
 Mesures du 26 décembre 2026, avec Docker 29.4.1 sur un portable de 12 Go de RAM.

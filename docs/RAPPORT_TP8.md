@@ -1,6 +1,8 @@
 # Rapport du TP 8
 
-Binôme : KHALD Hiba, ROUROU Rim
+Réalisé par : ROUROU Rim (travail individuel)
+
+Réalisé avec l'aide d'un assistant IA (Claude Code).
 
 Mesures du 26 décembre 2026, sur un portable i5-1135G7 avec 12 Go de RAM, dans le conteneur `tp8-kfp` (KFP 2.18.3).
 

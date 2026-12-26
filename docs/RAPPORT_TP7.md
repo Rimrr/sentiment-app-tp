@@ -1,6 +1,9 @@
 # Rapport du TP7 : interroger le cours avec un RAG local
 
-Binôme : KHALD Hiba, ROUROU Rim
+Réalisé par : ROUROU Rim (travail individuel)
+
+Réalisé avec l'aide d'un assistant IA (Claude Code).
+
 Dépôt et étiquette : `tp7`
 Modèle de langage utilisé : `qwen2.5:3b`
 
@@ -75,7 +78,7 @@ T8. L'expérience a été faite sur une copie temporaire du corpus : le fichier 
 
 **Q1. Configuration.** L'adresse, le modèle et la clé changent d'une machine à l'autre, et la clé ne doit pas aller dans Git. Passer à une API hébergée ne demande que de changer `LLM_BASE_URL`, `LLM_API_KEY` et `LLM_MODEL` : le code reste le même. Pour les données, tout change : les questions et les passages du cours quitteraient la machine. Le champ `local` de `/v1/rag/stats` passerait à `false`.
 
-**Q2. Sortie JSON.** Le message contient la sortie refusée du modèle, puis l'erreur de Pydantic (le champ et la contrainte violée) et la demande de corriger. On limite le nombre d'essais car chacun coûte de 15 à 40 s ici, et car un modèle à température 0 peut répéter la même erreur sans fin. Nous l'avons observé : deux essais identiques (section 4).
+**Q2. Sortie JSON.** Le message contient la sortie refusée du modèle, puis l'erreur de Pydantic (le champ et la contrainte violée) et la demande de corriger. On limite le nombre d'essais car chacun coûte de 15 à 40 s ici, et car un modèle à température 0 peut répéter la même erreur sans fin. Cela s'est produit ici : deux essais identiques (section 4).
 
 **Q3. Seuil.** Non. La question hors sujet la mieux notée (GPT-4, 0,69) dépasse la vraie question la moins bien notée (0,67). Un seuil de 0,70 bloquerait tout le hors sujet, mais aussi de vraies questions. À 0,65, il arrête quatre questions hors sujet sur six sans appeler le modèle. Pour les deux autres, la consigne a pris le relais. La vérification des citations reste la dernière barrière, et la seule qui ne dépend pas du modèle.
 
@@ -100,7 +103,4 @@ T8. L'expérience a été faite sur une copie temporaire du corpus : le fichier 
 
 ## 5. Répartition du travail
 
-| Membre | Contributions (commits, étapes) |
-|---|---|
-| KHALD Hiba | À compléter |
-| ROUROU Rim | À compléter |
+Travail individuel : ROUROU Rim, de T0 à T8, interfaces et rapport compris.
