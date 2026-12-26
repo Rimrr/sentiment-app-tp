@@ -1,4 +1,5 @@
 """La fonction predict() du TP 1, devenue l'interface publique du paquet."""
+import os
 from functools import lru_cache
 from importlib.resources import files
 from typing import TypedDict
@@ -13,7 +14,10 @@ class Resultat(TypedDict):
 
 @lru_cache(maxsize=1)
 def charger_modele():
-    """Le modèle est lu dans le paquet installé, où qu'il soit sur le disque."""
+    """MODEL_PATH (si defini) prime ; sinon le modele est lu dans le paquet installe."""
+    chemin = os.getenv("MODEL_PATH")
+    if chemin:
+        return joblib.load(chemin)
     with files("sentiment_app").joinpath("modele/sentiment.joblib").open("rb") as f:
         return joblib.load(f)
 

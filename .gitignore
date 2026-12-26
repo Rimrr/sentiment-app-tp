@@ -15,6 +15,9 @@ models/*
 data/*
 !data/.gitkeep
 !data/sample_reviews.csv
+!data/corpus/
+!data/eval/
+data/chroma/
 mlruns/
 mlflow.db
 

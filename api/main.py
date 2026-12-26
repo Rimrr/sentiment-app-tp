@@ -19,6 +19,14 @@ from api.model import Prediction, SentimentClassifier, load_model  # noqa: E402
 from api.schemas import HealthResponse, PredictRequest, PredictResponse  # noqa: E402
 from api.securite import charger_cles  # noqa: E402
 
+try:  # TP7 : les bibliothèques du RAG manquent dans l'image du TP6 et dans la CI
+    from api.rag_router import router as rag_router  # noqa: E402
+    from rag.generate import RagPipeline  # noqa: E402
+except ModuleNotFoundError as e:
+    if (e.name or "").split(".")[0] in ("api", "rag", "llm"):
+        raise  # notre propre code est cassé ou absent : ne pas le masquer
+    rag_router = RagPipeline = None
+
 logger = logging.getLogger("api")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -32,6 +40,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("Aucune clé dans API_KEYS : les routes /v1 protégées répondront 401")
     app.state.classifier = load_model()
     logger.info("Modèle chargé : %s ; %d clé(s) d'API", app.state.classifier.model_name, nb_cles)
+    if RagPipeline is None:
+        logger.warning("RAG désactivé : pip install -r requirements-rag.txt")
+    else:
+        try:
+            app.state.rag = RagPipeline()  # modèle d'embedding et index chargés une fois
+        except Exception:
+            logger.exception("RAG indisponible : /v1/rag répondra 503, le reste de l'API fonctionne")
     yield
     logger.info("Arrêt de l'API")
 
@@ -50,6 +65,8 @@ app.add_middleware(CORSMiddleware, allow_origins=origines,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-API-Key"])
 
 app.include_router(v1.router)
+if rag_router is not None:
+    app.include_router(rag_router)
 
 CODES = {400: "REQUETE_INVALIDE", 401: "NON_AUTHENTIFIE", 403: "ACCES_REFUSE", 404: "INTROUVABLE",
          405: "METHODE_NON_AUTORISEE", 422: "ENTREE_INVALIDE", 500: "ERREUR_INTERNE",
